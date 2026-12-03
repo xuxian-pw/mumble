@@ -615,10 +615,11 @@ void ServerHandler::sendPingInternal() {
 
 	quint64 t = tTimestamp.elapsed();
 
-	// Skip the UDP ping while TCP mode is forced (or UDP has already been given up on for this
-	// connection). Sending it anyway would let the server discover a working UDP path for this
-	// client and start routing voice packets over UDP again, defeating "Force TCP Mode".
-	const bool forcedTcp = NetworkConfig::TcpModeEnabled() || !bUdp;
+	// Skip the UDP ping while TCP mode is forced. Sending it anyway would let the server discover a
+	// working UDP path for this client and start routing voice packets over UDP again, defeating
+	// "Force TCP Mode". After an automatic fallback to TCP (!bUdp) we keep pinging, so that the
+	// client can switch back to UDP once it works again.
+	const bool forcedTcp = NetworkConfig::TcpModeEnabled();
 	if (qusUdp && !forcedTcp) {
 		Mumble::Protocol::PingData pingData;
 		pingData.timestamp                    = t;
