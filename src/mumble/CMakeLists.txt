@@ -117,6 +117,8 @@ set(MUMBLE_SOURCES
 	"AudioWizard.cpp"
 	"AudioWizard.h"
 	"AudioWizard.ui"
+	"AwayStatus.cpp"
+	"AwayStatus.h"
 	"BanEditor.cpp"
 	"BanEditor.h"
 	"BanEditor.ui"

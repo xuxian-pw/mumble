@@ -15,6 +15,7 @@ macro(use_test TEST_NAME)
 endmacro()
 
 if(client)
+	use_test("TestAwayStatus")
 	use_test("TestSocks5UdpRelay")
 	use_test("TestUserStatusIcon")
 	use_test("TestXMLTools")
