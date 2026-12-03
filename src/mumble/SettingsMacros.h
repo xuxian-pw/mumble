@@ -166,6 +166,10 @@
 	PROCESS(ui, DISPLAY_USER_COUNT_KEY, bShowUserCount)                          \
 	PROCESS(ui, DISPLAY_VOLUME_ADJUSTMENTS_KEY, bShowVolumeAdjustments)          \
 	PROCESS(ui, DISPLAY_NICKNAMES_ONLY_KEY, bShowNicknamesOnly)                  \
+	PROCESS(ui, AWAY_STATUS_KEY, bAwayStatus)                                    \
+	PROCESS(ui, AWAY_HAS_SAVED_STATE_KEY, bAwayHasSavedState)                    \
+	PROCESS(ui, AWAY_SAVED_SELF_MUTE_KEY, bAwaySavedSelfMute)                    \
+	PROCESS(ui, AWAY_SAVED_SELF_DEAF_KEY, bAwaySavedSelfDeaf)                    \
 	PROCESS(ui, SELECTED_ITEM_AS_CHATBAR_TARGET_KEY, bChatBarUseSelection)       \
 	PROCESS(ui, FILTER_HIDES_EMPTY_CHANNEL_KEY, bFilterHidesEmptyChannels)       \
 	PROCESS(ui, FILTER_ACTIVE_KEY, bFilterActive)                                \

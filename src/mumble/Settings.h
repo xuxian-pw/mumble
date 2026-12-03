@@ -420,6 +420,10 @@ struct Settings {
 	bool bShowUserCount                  = false;
 	bool bShowVolumeAdjustments          = true;
 	bool bShowNicknamesOnly              = false;
+	bool bAwayStatus                     = false;
+	bool bAwayHasSavedState              = false;
+	bool bAwaySavedSelfMute              = false;
+	bool bAwaySavedSelfDeaf              = false;
 	bool bChatBarUseSelection            = false;
 	bool bFilterHidesEmptyChannels       = true;
 	bool bFilterActive                   = false;
