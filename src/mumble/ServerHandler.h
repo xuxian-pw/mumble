@@ -116,6 +116,9 @@ public:
 	QHash< ServerAddress, QString > qhHostnames;
 	ServerAddress saTargetServer;
 
+	/// Whether voice currently goes over UDP (false after an automatic fallback to TCP)
+	bool isUdpActive() const { return bUdp; }
+
 	Version::full_t m_version;
 	QString qsRelease;
 	QString qsOS;

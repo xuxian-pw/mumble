@@ -111,17 +111,17 @@ void ServerInformation::updateConnectionDetails() {
 	}
 
 	// UDP
-	if (NetworkConfig::TcpModeEnabled()) {
-		connection_udp_infoMessage->show();
+	// After an automatic fallback to TCP (!bUdp) voice goes over TCP as well, but UDP pings keep being
+	// sent, so the statistics stay visible to show whether UDP recovers.
+	connection_udp_infoMessage->setVisible(NetworkConfig::TcpModeEnabled() || !Global::get().sh->isUdpActive());
 
+	if (NetworkConfig::TcpModeEnabled()) {
 		connection_udp_encryption->hide();
 		connection_udp_encryptionLabel->hide();
 		connection_udp_latency->hide();
 		connection_udp_latencyLabel->hide();
 		connection_udp_statisticsGroup->hide();
 	} else {
-		connection_udp_infoMessage->hide();
-
 		connection_udp_encryption->show();
 		connection_udp_encryptionLabel->show();
 		connection_udp_latency->show();
