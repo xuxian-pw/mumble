@@ -157,6 +157,9 @@ public:
 	unsigned int uiNewHardware;
 #endif
 protected:
+	/// Shows the new self mute/deaf state without waiting for the server.
+	void applySelfMuteDeafLocally();
+
 	Usage uUsage;
 	QTimer *qtReconnect;
 

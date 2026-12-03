@@ -2736,10 +2736,20 @@ void MainWindow::on_qaAudioMute_triggered() {
 
 	if (Global::get().sh) {
 		Global::get().sh->setSelfMuteDeafState(Global::get().s.bMute, Global::get().s.bDeaf);
+		applySelfMuteDeafLocally();
 	}
 
 	updateAudioToolTips();
 	updateTrayIcon();
+}
+
+void MainWindow::applySelfMuteDeafLocally() {
+	// Don't wait for the server to echo the new state back before showing it.
+	ClientUser *self = ClientUser::get(Global::get().uiSession);
+	if (self) {
+		self->setSelfMute(Global::get().s.bMute);
+		self->setSelfDeaf(Global::get().s.bDeaf);
+	}
 }
 
 void MainWindow::setAudioMute(bool mute) {
@@ -2781,6 +2791,7 @@ void MainWindow::on_qaAudioDeaf_triggered() {
 
 	if (Global::get().sh) {
 		Global::get().sh->setSelfMuteDeafState(Global::get().s.bMute, Global::get().s.bDeaf);
+		applySelfMuteDeafLocally();
 	}
 
 	updateAudioToolTips();
