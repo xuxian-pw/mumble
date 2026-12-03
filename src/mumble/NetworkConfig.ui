@@ -302,6 +302,19 @@
         </property>
        </widget>
       </item>
+      <item row="4" column="0" colspan="4">
+       <widget class="QCheckBox" name="qcbSocks5Udp">
+        <property name="toolTip">
+         <string>Send voice over UDP through the SOCKS5 proxy</string>
+        </property>
+        <property name="whatsThis">
+         <string>&lt;b&gt;Forward UDP through the SOCKS5 proxy.&lt;/b&gt;&lt;br /&gt;By default, voice is tunneled through the TCP control connection whenever a proxy is used, which causes lost packets to produce noticeable pauses. If your SOCKS5 proxy supports UDP ASSOCIATE, enable this to send voice over UDP through the proxy instead. If the proxy refuses, Mumble falls back to TCP.</string>
+        </property>
+        <property name="text">
+         <string>Forward UDP through SOCKS5 proxy</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

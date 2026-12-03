@@ -50,6 +50,7 @@ void NetworkConfig::load(const Settings &r) {
 	loadCheckBox(qcbDisablePublicList, s.bDisablePublicList);
 	loadCheckBox(qcbSuppressIdentity, s.bSuppressIdentity);
 	loadComboBox(qcbType, s.ptProxyType);
+	loadCheckBox(qcbSocks5Udp, s.bSocks5Udp);
 
 	qleHostname->setText(r.qsProxyHost);
 
@@ -86,6 +87,7 @@ void NetworkConfig::save() const {
 	s.usProxyPort     = qlePort->text().toUShort();
 	s.qsProxyUsername = qleUsername->text();
 	s.qsProxyPassword = qlePassword->text();
+	s.bSocks5Udp      = qcbSocks5Udp->isChecked();
 
 	s.bUpdateCheck      = qcbAutoUpdate->isChecked();
 	s.bPluginCheck      = qcbPluginUpdateCheck->isChecked();
@@ -146,7 +148,8 @@ void NetworkConfig::on_qcbType_currentIndexChanged(int v) {
 	qlePort->setEnabled(pt != Settings::NoProxy);
 	qleUsername->setEnabled(pt != Settings::NoProxy);
 	qlePassword->setEnabled(pt != Settings::NoProxy);
-	qcbTcpMode->setEnabled(pt == Settings::NoProxy);
+	qcbTcpMode->setEnabled(pt != Settings::HttpProxy);
+	qcbSocks5Udp->setEnabled(pt == Settings::Socks5Proxy);
 
 	s.ptProxyType = pt;
 }

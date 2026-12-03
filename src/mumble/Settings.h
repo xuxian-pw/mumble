@@ -461,6 +461,8 @@ struct Settings {
 	QString qsProxyUsername    = {};
 	QString qsProxyPassword    = {};
 	unsigned short usProxyPort = 0;
+	/// Relay voice over UDP through a SOCKS5 proxy instead of tunneling it through TCP
+	bool bSocks5Udp = true;
 
 	/// The ping interval in milliseconds. The Mumble client
 	/// will regularly send TCP and UDP pings to the remote

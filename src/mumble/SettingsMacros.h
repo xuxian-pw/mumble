@@ -89,6 +89,7 @@
 	PROCESS(network, PROXY_PORT_KEY, usProxyPort)                            \
 	PROCESS(network, PROXY_USERNAME_KEY, qsProxyUsername)                    \
 	PROCESS(network, PROXY_PASSWORD_KEY, qsProxyPassword)                    \
+	PROCESS(network, PROXY_SOCKS5_UDP_KEY, bSocks5Udp)                       \
 	PROCESS(network, MAX_IMAGE_WIDTH_KEY, iMaxImageWidth)                    \
 	PROCESS(network, MAX_IMAGE_HEIGHT_KEY, iMaxImageHeight)                  \
 	PROCESS(network, SERVICE_PREFIX_KEY, qsServicePrefix)                    \

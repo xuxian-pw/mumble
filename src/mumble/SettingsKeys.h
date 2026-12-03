@@ -102,6 +102,7 @@ const SettingsKey PROXY_HOST_KEY                    = { "proxy_host" };
 const SettingsKey PROXY_PORT_KEY                    = { "proxy_port" };
 const SettingsKey PROXY_USERNAME_KEY                = { "proxy_username" };
 const SettingsKey PROXY_PASSWORD_KEY                = { "proxy_password" };
+const SettingsKey PROXY_SOCKS5_UDP_KEY              = { "proxy_socks5_udp" };
 const SettingsKey MAX_IMAGE_WIDTH_KEY               = { "max_image_width" };
 const SettingsKey MAX_IMAGE_HEIGHT_KEY              = { "max_image_height" };
 const SettingsKey SERVICE_PREFIX_KEY                = { "service_prefix" };
