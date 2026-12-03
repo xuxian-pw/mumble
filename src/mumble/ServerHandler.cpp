@@ -28,6 +28,7 @@
 #include "SSL.h"
 #include "ServerResolver.h"
 #include "ServerResolverRecord.h"
+#include "Socks5UdpRelay.h"
 #include "User.h"
 #include "Utils.h"
 #include "Global.h"
@@ -35,6 +36,7 @@
 #include <QPainter>
 #include <QtCore/QtEndian>
 #include <QtGui/QImageReader>
+#include <QtNetwork/QNetworkProxy>
 #include <QtNetwork/QSslConfiguration>
 #include <QtNetwork/QUdpSocket>
 
@@ -208,10 +210,10 @@ void ServerHandler::setProtocolVersion(Version::full_t version) {
 
 void ServerHandler::udpReady() {
 	while (qusUdp->hasPendingDatagrams()) {
-		char encrypted[Mumble::Protocol::MAX_UDP_PACKET_SIZE];
+		char encrypted[Mumble::Protocol::MAX_UDP_PACKET_SIZE + Socks5Udp::MAX_HEADER_SIZE];
 		unsigned int buflen = static_cast< unsigned int >(qusUdp->pendingDatagramSize());
 
-		if (buflen > Mumble::Protocol::MAX_UDP_PACKET_SIZE) {
+		if (buflen > sizeof(encrypted)) {
 			// Discard datagrams that exceed our buffer's size as we'd have to trim them down anyways and it is not very
 			// likely that the data is valid in the trimmed down form.
 			// As we're using a maxSize of 0 it is okay to pass nullptr as the data buffer. Qt's docs (5.15) ensures
@@ -224,7 +226,17 @@ void ServerHandler::udpReady() {
 		quint16 senderPort;
 		qusUdp->readDatagram(encrypted, buflen, &senderAddr, &senderPort);
 
-		if (!(HostAddress(senderAddr) == HostAddress(qhaRemote)) || (senderPort != usResolvedPort))
+		if (m_socks5Route.viaProxy) {
+			const std::size_t offset = m_socks5Route.unwrap(
+				senderAddr, senderPort, reinterpret_cast< const unsigned char * >(encrypted), buflen);
+			if (offset == 0)
+				continue;
+			buflen -= static_cast< unsigned int >(offset);
+			memmove(encrypted, encrypted + offset, buflen);
+		} else if (!(HostAddress(senderAddr) == HostAddress(qhaRemote)) || (senderPort != usResolvedPort))
+			continue;
+
+		if (buflen > Mumble::Protocol::MAX_UDP_PACKET_SIZE)
 			continue;
 
 		ConnectionPtr connection(cConnection);
@@ -292,7 +304,7 @@ void ServerHandler::handleVoicePacket(const Mumble::Protocol::AudioData &audioDa
 
 void ServerHandler::sendMessage(const unsigned char *data, int len, bool force) {
 	static std::vector< unsigned char > crypto;
-	crypto.resize(static_cast< std::size_t >(len + 4));
+	crypto.resize(static_cast< std::size_t >(len + 4) + Socks5Udp::MAX_HEADER_SIZE);
 
 	QMutexLocker qml(&qmUdp);
 
@@ -303,7 +315,10 @@ void ServerHandler::sendMessage(const unsigned char *data, int len, bool force) 
 	if (!connection || !connection->csCrypt->isValid())
 		return;
 
-	if (!force && (NetworkConfig::TcpModeEnabled() || !bUdp)) {
+	// While the SOCKS5 relay is not ready, voice must not bypass the proxy
+	const bool socks5Pending = m_socks5Route.viaProxy && !m_socks5Route.ready;
+
+	if (!force && (NetworkConfig::TcpModeEnabled() || !bUdp || socks5Pending)) {
 		QByteArray qba;
 
 		qba.resize(len + 6);
@@ -315,6 +330,18 @@ void ServerHandler::sendMessage(const unsigned char *data, int len, bool force) 
 
 		QApplication::postEvent(this,
 								new ServerHandlerMessageEvent(qba, Mumble::Protocol::TCPMessageType::UDPTunnel, true));
+	} else if (socks5Pending) {
+		return;
+	} else if (m_socks5Route.viaProxy) {
+		const std::size_t headerSize = m_socks5Route.headerSize;
+		memcpy(crypto.data(), m_socks5Route.header.data(), headerSize);
+		if (!connection->csCrypt->encrypt(reinterpret_cast< const unsigned char * >(data), crypto.data() + headerSize,
+										  static_cast< unsigned int >(len))) {
+			return;
+		}
+		qusUdp->writeDatagram(reinterpret_cast< const char * >(crypto.data()),
+							  static_cast< qint64 >(headerSize) + len + 4, m_socks5Route.relayAddress,
+							  m_socks5Route.relayPort);
 	} else {
 		if (!connection->csCrypt->encrypt(reinterpret_cast< const unsigned char * >(data), crypto.data(),
 										  static_cast< unsigned int >(len))) {
@@ -492,7 +519,11 @@ void ServerHandler::run() {
 #endif
 			delete qusUdp;
 			qusUdp = nullptr;
+			m_socks5Route.reset();
 		}
+
+		delete m_socks5Relay;
+		m_socks5Relay = nullptr;
 
 		ticker->stop();
 
@@ -821,7 +852,14 @@ void ServerHandler::serverConnectionConnected() {
 		if (!qusUdp) {
 			qFatal("ServerHandler: qusUdp is unexpectedly a null addr");
 		}
-		if (Global::get().s.bUdpForceTcpAddr) {
+		// When relaying through SOCKS5, the socket must not use Qt's SOCKS5 engine: we add the headers ourselves
+		m_socks5Route.reset();
+		m_socks5Route.viaProxy =
+			Global::get().s.ptProxyType == Settings::Socks5Proxy && !NetworkConfig::TcpModeEnabled();
+		if (m_socks5Route.viaProxy) {
+			qusUdp->setProxy(QNetworkProxy::NoProxy);
+			qusUdp->bind(QHostAddress(QHostAddress::Any), 0);
+		} else if (Global::get().s.bUdpForceTcpAddr) {
 			qusUdp->bind(qhaLocal.toAddress(), 0);
 		} else {
 			if (qhaRemote.isV6()) {
@@ -899,7 +937,49 @@ void ServerHandler::serverConnectionConnected() {
 		}
 	}
 
+	if (m_socks5Route.viaProxy) {
+		startSocks5Relay(saTargetServer.host.toAddress(), saTargetServer.port);
+	}
+
 	emit connected();
+}
+
+void ServerHandler::startSocks5Relay(const QHostAddress &server, quint16 serverPort) {
+	m_socks5Relay = new Socks5UdpRelay();
+
+	QObject::connect(m_socks5Relay, &Socks5UdpRelay::established, this,
+					 [this, server, serverPort](const QHostAddress &relay, quint16 relayPort) {
+						 QMutexLocker qml(&qmUdp);
+						 if (m_socks5Route.activate(relay, relayPort, server, serverPort)) {
+							 qWarning("ServerHandler: Relaying UDP through SOCKS5 relay %s:%u",
+									  qPrintable(relay.toString()), static_cast< unsigned int >(relayPort));
+						 } else {
+							 qWarning("ServerHandler: Unable to relay UDP to %s through SOCKS5",
+									  qPrintable(server.toString()));
+						 }
+					 });
+
+	const auto fallBackToTcp = [this](const QString &reason) {
+		{
+			QMutexLocker qml(&qmUdp);
+			m_socks5Route.ready = false;
+		}
+		bUdp = false;
+
+		qWarning("ServerHandler: SOCKS5 UDP relay unavailable: %s", qPrintable(reason));
+		Global::get().mw->msgBox(
+			tr("UDP forwarding through the SOCKS5 proxy is unavailable (%1). Voice is sent over TCP.")
+				.arg(reason.toHtmlEscaped()));
+	};
+	QObject::connect(m_socks5Relay, &Socks5UdpRelay::failed, this, fallBackToTcp);
+	QObject::connect(m_socks5Relay, &Socks5UdpRelay::lost, this, fallBackToTcp);
+
+	Socks5UdpRelay::Config config;
+	config.proxyHost = Global::get().s.qsProxyHost;
+	config.proxyPort = Global::get().s.usProxyPort;
+	config.username  = Global::get().s.qsProxyUsername;
+	config.password  = Global::get().s.qsProxyPassword;
+	m_socks5Relay->start(config);
 }
 
 void ServerHandler::setConnectionInfo(const QString &host, unsigned short port, const QString &username,

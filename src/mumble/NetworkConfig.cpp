@@ -7,6 +7,7 @@
 
 #include "MainWindow.h"
 #include "OSInfo.h"
+#include "Socks5UdpRelay.h"
 #include "Global.h"
 
 #include <QSignalBlocker>
@@ -132,9 +133,25 @@ bool NetworkConfig::TcpModeEnabled() {
 	 *
 	 * This is probably not even something that should even be taken care of, as proxying
 	 * itself already is a potential latency killer.
+	 *
+	 * SOCKS5 can use UDP if the user enabled forwarding: ServerHandler then bypasses Qt's
+	 * proxying for UDP and relays the datagrams itself (see Socks5UdpRelay).
 	 */
 
-	return Global::get().s.ptProxyType != Settings::NoProxy || Global::get().s.bTCPCompat;
+	Socks5Udp::ProxyKind proxy = Socks5Udp::ProxyKind::None;
+	switch (Global::get().s.ptProxyType) {
+		case Settings::NoProxy:
+			proxy = Socks5Udp::ProxyKind::None;
+			break;
+		case Settings::HttpProxy:
+			proxy = Socks5Udp::ProxyKind::Http;
+			break;
+		case Settings::Socks5Proxy:
+			proxy = Socks5Udp::ProxyKind::Socks5;
+			break;
+	}
+
+	return Socks5Udp::tcpModeForced(proxy, Global::get().s.bTCPCompat, Global::get().s.bSocks5Udp);
 }
 
 void NetworkConfig::accept() const {

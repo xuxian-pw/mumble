@@ -36,6 +36,7 @@
 #include "Mumble.pb.h"
 #include "MumbleProtocol.h"
 #include "ServerAddress.h"
+#include "Socks5UdpRelay.h"
 #include "Timer.h"
 
 class Connection;
@@ -91,6 +92,12 @@ protected:
 	HostAddress qhaLocal;
 	QUdpSocket *qusUdp;
 	QMutex qmUdp;
+
+	/// The SOCKS5 UDP association, if voice is relayed through a SOCKS5 proxy
+	Socks5UdpRelay *m_socks5Relay = nullptr;
+	/// Where datagrams go while relaying through SOCKS5. Guarded by qmUdp.
+	Socks5Udp::Route m_socks5Route;
+	void startSocks5Relay(const QHostAddress &server, quint16 serverPort);
 
 	void handleVoicePacket(const Mumble::Protocol::AudioData &audioData);
 
