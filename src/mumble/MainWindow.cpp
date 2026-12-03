@@ -187,6 +187,7 @@ MainWindow::MainWindow(QWidget *p)
 	qmChannel_aboutToShow();
 	qmUser_aboutToShow();
 	on_qmConfig_aboutToShow();
+	setupAwayStatus();
 
 	qmDeveloper->addAction(qaDeveloperConsole);
 	qmDeveloper->addAction(qaPositionalAudioViewer);
@@ -1610,6 +1611,11 @@ void MainWindow::on_qmSelf_aboutToShow() {
 }
 
 void MainWindow::on_qaSelfComment_triggered() {
+	if (Global::get().s.bAwayStatus) {
+		toggleAwayStatus();
+		return;
+	}
+
 	openSelfCommentDialog();
 }
 
@@ -2735,8 +2741,7 @@ void MainWindow::on_qaAudioMute_triggered() {
 	}
 
 	if (Global::get().sh) {
-		Global::get().sh->setSelfMuteDeafState(Global::get().s.bMute, Global::get().s.bDeaf);
-		applySelfMuteDeafLocally();
+		sendSelfMuteDeafState();
 	}
 
 	updateAudioToolTips();
@@ -2790,8 +2795,7 @@ void MainWindow::on_qaAudioDeaf_triggered() {
 	}
 
 	if (Global::get().sh) {
-		Global::get().sh->setSelfMuteDeafState(Global::get().s.bMute, Global::get().s.bDeaf);
-		applySelfMuteDeafLocally();
+		sendSelfMuteDeafState();
 	}
 
 	updateAudioToolTips();
@@ -3338,6 +3342,11 @@ void MainWindow::on_gsSelfComment_triggered(bool down, QVariant) {
 		return;
 	}
 
+	if (Global::get().s.bAwayStatus) {
+		toggleAwayStatus();
+		return;
+	}
+
 	openSelfCommentDialog();
 }
 
@@ -3523,6 +3532,7 @@ void MainWindow::serverDisconnected(QAbstractSocket::SocketError err, QString re
 	qtvUsers->setCurrentIndex(QModelIndex());
 	qteChat->setEnabled(false);
 	updateTrayIcon();
+	awayDisconnected();
 
 #ifdef Q_OS_MAC
 	// Remove App Nap suppression now that we're disconnected.
@@ -4181,6 +4191,7 @@ void MainWindow::openConfigDialog() {
 		updateTransmitModeComboBox(Global::get().s.atTransmit);
 		updateTrayIcon();
 		updateUserModel();
+		awaySettingChanged();
 
 		if (Global::get().s.requireRestartToApply) {
 			if (Global::get().s.requireRestartToApply

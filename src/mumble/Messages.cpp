@@ -141,6 +141,9 @@ void MainWindow::msgServerSync(const MumbleProto::ServerSync &msg) {
 	pmModel->ensureSelfVisible();
 	pmModel->recheckLinks();
 
+	// Pick up an away status that was set before reconnecting.
+	awayOwnCommentChanged(user->qsComment);
+
 	// Reset the mechanism for using and recycling target IDs for setting up
 	// VoiceTargets
 	qmTargetUse.clear();
@@ -553,6 +556,10 @@ void MainWindow::msgUserState(const MumbleProto::UserState &msg) {
 		if (msg.has_self_deaf())
 			pDst->setSelfDeaf(msg.self_deaf());
 
+		if (pSelf && pDst == pSelf) {
+			awaySelfMuteDeafChanged(pDst->bSelfMute, pDst->bSelfDeaf);
+		}
+
 		if (pSelf && pDst != pSelf
 			&& ((pDst->cChannel == pSelf->cChannel) || pDst->cChannel->allLinks().contains(pSelf->cChannel))) {
 			if (pDst->bSelfMute && pDst->bSelfDeaf)
@@ -811,6 +818,10 @@ void MainWindow::msgUserState(const MumbleProto::UserState &msg) {
 		pmModel->setCommentHash(pDst, blob(msg.comment_hash()));
 	if (msg.has_comment())
 		pmModel->setComment(pDst, u8(msg.comment()));
+
+	if (msg.has_comment() && pSelf && pDst == pSelf) {
+		awayOwnCommentChanged(pDst->qsComment);
+	}
 }
 
 /// This message is being received when a user was removed. This might be because the user disconnected or because

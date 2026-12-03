@@ -174,6 +174,7 @@ set(MUMBLE_SOURCES
 	"LookConfig.h"
 	"LookConfig.ui"
 	"MainWindow.cpp"
+	"MainWindowAwayStatus.cpp"
 	"MainWindow.h"
 	"MainWindow.ui"
 	"Markdown.cpp"

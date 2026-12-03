@@ -12,6 +12,7 @@
 #include <QtWidgets/QMainWindow>
 #include <QtWidgets/QSystemTrayIcon>
 
+#include "AwayStatus.h"
 #include "CustomElements.h"
 #include "MUComboBox.h"
 #include "Mumble.pb.h"
@@ -159,6 +160,23 @@ public:
 protected:
 	/// Shows the new self mute/deaf state without waiting for the server.
 	void applySelfMuteDeafLocally();
+
+	// Away status, see MainWindowAwayStatus.cpp
+	AwayStatus m_awayStatus;
+	QString m_selfCommentText;
+	QString m_selfCommentToolTip;
+	QIcon m_selfCommentIcon;
+	void setupAwayStatus();
+	void updateAwayAction();
+	void toggleAwayStatus();
+	void awaySettingChanged();
+	void awaySelfMuteDeafChanged(bool mute, bool deaf);
+	void awayOwnCommentChanged(const QString &comment);
+	void awayDisconnected();
+	/// Sends the self mute/deaf state, together with the end of the away status if it ends it.
+	void sendSelfMuteDeafState();
+	/// Carries out the commands, adding them to the given message, and sends it.
+	void runAwayCommands(const AwayStatus::Commands &commands, MumbleProto::UserState mpus = MumbleProto::UserState());
 
 	Usage uUsage;
 	QTimer *qtReconnect;
