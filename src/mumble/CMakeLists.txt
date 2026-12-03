@@ -231,6 +231,8 @@ set(MUMBLE_SOURCES
 	"SharedMemory.h"
 	"SocketRPC.cpp"
 	"SocketRPC.h"
+	"Socks5UdpRelay.cpp"
+	"Socks5UdpRelay.h"
 	"SvgIcon.cpp"
 	"SvgIcon.h"
 	"TalkingUI.cpp"
