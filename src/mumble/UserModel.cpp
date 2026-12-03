@@ -6,6 +6,7 @@
 #include "UserModel.h"
 
 #include "Accessibility.h"
+#include "AwayStatus.h"
 #include "Channel.h"
 #include "ClientUser.h"
 #include "Database.h"
@@ -269,6 +270,7 @@ UserModel::UserModel(QObject *p) : QAbstractItemModel(p) {
 	qiFriend          = QIcon(QLatin1String("skin:emblems/emblem-favorite.svg"));
 	qiComment         = QIcon(QLatin1String("skin:comment.svg"));
 	qiCommentSeen     = QIcon(QLatin1String("skin:comment_seen.svg"));
+	qiAway            = QIcon(QLatin1String("skin:away.svg"));
 	qiFilter          = QIcon(QLatin1String("skin:filter.svg"));
 	qiPin             = QIcon(QLatin1String("skin:pin.svg"));
 	qiLock_locked     = QIcon(QLatin1String("skin:lock_locked.svg"));
@@ -446,6 +448,8 @@ QVariant UserModel::data(const QModelIndex &idx, int role) const {
 
 	if (p) {
 		const UserStatusIcon::Result statusIcon = evaluateStatusIcon(*p, pSelf);
+		const AwayStatus::Display away =
+			Global::get().s.bAwayStatus ? AwayStatus::display(p->qsComment) : AwayStatus::Display();
 
 		switch (role) {
 			case Qt::DecorationRole:
@@ -453,6 +457,10 @@ QVariant UserModel::data(const QModelIndex &idx, int role) const {
 					if (item->isListener) {
 						return qiEar;
 					} else {
+						if (away.showAwayIcon) {
+							return qiAway;
+						}
+
 						switch (statusIcon.front) {
 							case UserStatusIcon::Icon::SelfDeafened:
 								return qiDeafenedSelf;
@@ -515,7 +523,7 @@ QVariant UserModel::data(const QModelIndex &idx, int role) const {
 				// Most of the following icons are for non-listeners (as listeners are merely proxies) only
 				// but in order to not change the order of the icons, the condition is added to each case
 				// individually instead of checking it up front.
-				if (!p->qbaCommentHash.isEmpty() && !item->isListener)
+				if (!p->qbaCommentHash.isEmpty() && !item->isListener && !away.hideCommentIcon)
 					l << (item->bCommentSeen ? qiCommentSeen : qiComment);
 				if (p->bPrioritySpeaker && !item->isListener)
 					l << qiPrioritySpeaker;
@@ -1218,6 +1226,8 @@ void UserModel::setComment(ClientUser *cu, const QString &comment) {
 		ModelItem *item = ModelItem::c_qhUsers.value(cu);
 		int oldstate    = (cu->qsComment.isEmpty() && cu->qbaCommentHash.isEmpty()) ? 0 : (item->bCommentSeen ? 2 : 1);
 		int newstate    = 0;
+		// The away status is shown in front of and after the name.
+		const bool awayChanged = AwayStatus::isAway(cu->qsComment) || AwayStatus::isAway(comment);
 
 		cu->qsComment = comment;
 
@@ -1250,7 +1260,7 @@ void UserModel::setComment(ClientUser *cu, const QString &comment) {
 			item->bCommentSeen = true;
 		}
 
-		if (oldstate != newstate) {
+		if (oldstate != newstate || awayChanged) {
 			QModelIndex idx = index(cu, 0);
 			emit dataChanged(idx, idx);
 		}
@@ -1262,6 +1272,8 @@ void UserModel::setCommentHash(ClientUser *cu, const QByteArray &hash) {
 		ModelItem *item = ModelItem::c_qhUsers.value(cu);
 		int oldstate    = (cu->qsComment.isEmpty() && cu->qbaCommentHash.isEmpty()) ? 0 : (item->bCommentSeen ? 2 : 1);
 		int newstate;
+		// The away status is shown in front of and after the name.
+		const bool awayChanged = AwayStatus::isAway(cu->qsComment);
 
 		cu->qsComment      = QString();
 		cu->qbaCommentHash = hash;
@@ -1269,7 +1281,7 @@ void UserModel::setCommentHash(ClientUser *cu, const QByteArray &hash) {
 		item->bCommentSeen = Global::get().db->seenComment(item->hash(), cu->qbaCommentHash);
 		newstate           = item->bCommentSeen ? 2 : 1;
 
-		if (oldstate != newstate) {
+		if (oldstate != newstate || awayChanged) {
 			QModelIndex idx = index(cu, 0);
 			emit dataChanged(idx, idx);
 		}
@@ -2068,6 +2080,10 @@ QString UserModel::createDisplayString(const ClientUser &user, bool isChannelLis
 
 	if (!volumeTag.isEmpty()) {
 		displayString += "   " + volumeTag;
+	}
+
+	if (Global::get().s.bAwayStatus && !isChannelListener) {
+		displayString += AwayStatus::display(user.qsComment).nameSuffix;
 	}
 
 	return displayString;

@@ -76,6 +76,7 @@ protected:
 	QIcon qiAuthenticated, qiChannel, qiLinkedChannel, qiActiveChannel;
 	QIcon qiFriend;
 	QIcon qiComment, qiCommentSeen, qiFilter, qiPin;
+	QIcon qiAway;
 	QIcon qiLock_locked, qiLock_unlocked;
 	QIcon qiEar;
 	ModelItem *miRoot;
