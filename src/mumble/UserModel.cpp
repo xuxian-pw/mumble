@@ -19,6 +19,7 @@
 #include "ServerHandler.h"
 #include "Usage.h"
 #include "User.h"
+#include "UserStatusIcon.h"
 #include "VolumeAdjustment.h"
 #include "Global.h"
 
@@ -28,6 +29,19 @@
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QToolTip>
 #include <QtWidgets/QWhatsThis>
+
+namespace {
+UserStatusIcon::Result evaluateStatusIcon(const ClientUser &user, const ClientUser *self) {
+	UserStatusIcon::State state;
+	state.selfDeafened = user.bSelfDeaf;
+	state.selfMuted    = user.bSelfMute;
+	// The push-to-mute state isn't sent to the server, so it is only known for the local user.
+	state.pushToMuted = &user == self && Global::get().bPushToMute;
+	state.localMuted  = user.bLocalMute;
+	state.talking     = user.tsState != Settings::Passive;
+	return UserStatusIcon::evaluate(state);
+}
+} // namespace
 
 QHash< const Channel *, ModelItem * > ModelItem::c_qhChannels;
 QHash< const ClientUser *, ModelItem * > ModelItem::c_qhUsers;
@@ -431,12 +445,27 @@ QVariant UserModel::data(const QModelIndex &idx, int role) const {
 	QList< QVariant > l;
 
 	if (p) {
+		const UserStatusIcon::Result statusIcon = evaluateStatusIcon(*p, pSelf);
+
 		switch (role) {
 			case Qt::DecorationRole:
 				if (idx.column() == 0) {
 					if (item->isListener) {
 						return qiEar;
 					} else {
+						switch (statusIcon.front) {
+							case UserStatusIcon::Icon::SelfDeafened:
+								return qiDeafenedSelf;
+							case UserStatusIcon::Icon::LocalMuted:
+								return qiMutedLocal;
+							case UserStatusIcon::Icon::SelfMuted:
+								return qiMutedSelf;
+							case UserStatusIcon::Icon::PushToMuted:
+								return qiMutedPushToMute;
+							case UserStatusIcon::Icon::None:
+								break;
+						}
+
 						// Select the talking-state symbol to display
 						if (p == pSelf && p->bSelfMute) {
 							// This is a workaround for a bug that can lead to the user having muted him/herself but
@@ -495,21 +524,21 @@ QVariant UserModel::data(const QModelIndex &idx, int role) const {
 				// ClientUser doesn't contain a push-to-mute
 				// state because it isn't sent to the server.
 				// We can show the icon only for the local user.
-				if (p == pSelf && Global::get().bPushToMute && !item->isListener)
+				if (statusIcon.listPushToMuted && !item->isListener)
 					l << qiMutedPushToMute;
 				if (p->bMute || item->isListener)
 					l << qiMutedServer;
 				if (p->bSuppress && !item->isListener)
 					l << qiMutedSuppressed;
-				if (p->bSelfMute && !item->isListener)
+				if (statusIcon.listSelfMuted && !item->isListener)
 					l << qiMutedSelf;
-				if (p->bLocalMute && !item->isListener)
+				if (statusIcon.listLocalMuted && !item->isListener)
 					l << qiMutedLocal;
 				if (p->bLocalIgnore && !item->isListener)
 					l << qiIgnoredLocal;
 				if (p->bDeaf)
 					l << qiDeafenedServer;
-				if (p->bSelfDeaf)
+				if (item->isListener ? p->bSelfDeaf : statusIcon.listSelfDeafened)
 					l << qiDeafenedSelf;
 				if (p->iId >= 0 && !item->isListener)
 					l << qiAuthenticated;

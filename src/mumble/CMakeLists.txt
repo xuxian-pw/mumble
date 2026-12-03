@@ -273,6 +273,8 @@ set(MUMBLE_SOURCES
 	"UserLocalVolumeSlider.h"
 	"UserModel.cpp"
 	"UserModel.h"
+	"UserStatusIcon.cpp"
+	"UserStatusIcon.h"
 	"UserView.cpp"
 	"UserView.h"
 	"VersionCheck.cpp"
