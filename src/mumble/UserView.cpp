@@ -69,6 +69,8 @@ void UserDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, 
 
 	// draw icon
 	QRect decorationRect = style->subElementRect(QStyle::SE_ItemViewItemDecoration, &o, o.widget);
+	decorationRect.setTop(option.rect.top());
+	decorationRect.setBottom(option.rect.bottom());
 	o.icon.paint(painter, decorationRect, o.decorationAlignment, iconMode, QIcon::On);
 
 	// draw text
@@ -85,7 +87,7 @@ void UserDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, 
 	for (int i = 0; i < ql.size(); ++i) {
 		QRect r = ps;
 		r.setSize(QSize(m_iconIconDimension, m_iconIconDimension));
-		r.translate(i * m_iconTotalDimension + m_iconIconPadding, m_iconIconPadding);
+		r.translate(i * m_iconTotalDimension + m_iconIconPadding, (option.rect.height() - m_iconIconDimension) / 2);
 		QRect p = QStyle::alignedRect(option.direction, option.decorationAlignment, r.size(), r);
 		qvariant_cast< QIcon >(ql[i]).paint(painter, p, option.decorationAlignment, iconMode, QIcon::On);
 	}
