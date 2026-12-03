@@ -420,7 +420,7 @@ struct Settings {
 	bool bShowUserCount                  = false;
 	bool bShowVolumeAdjustments          = true;
 	bool bShowNicknamesOnly              = false;
-	bool bAwayStatus                     = false;
+	bool bAwayStatus                     = true;
 	bool bAwayHasSavedState              = false;
 	bool bAwaySavedSelfMute              = false;
 	bool bAwaySavedSelfDeaf              = false;
