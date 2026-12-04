@@ -61,4 +61,4 @@ Get-Package -Name "Mumble*" -ProviderName msi | Uninstall-Package
 
 它会卸载所有名字以 Mumble 开头的 MSI 安装。设置、证书、收藏的服务器都在 `%APPDATA%\Mumble` 里，卸载不会删掉，装回来照常使用。
 
-fork 版的安装包在本仓库 GitHub Actions 每次构建的产物里（`mumble*.msi`）。
+fork 版的安装包在本仓库的 [Releases](https://github.com/xuxian-pw/mumble/releases) 里；每次推送后 GitHub Actions 构建的产物里也有（`mumble*.msi`）。
