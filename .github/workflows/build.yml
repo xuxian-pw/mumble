@@ -99,6 +99,11 @@ jobs:
           os: ${{ matrix.os }}
           arch: ${{ matrix.arch }}
 
+    # Caches the crates DeepFilterNet needs (cargo builds them into build/mumble-dfn)
+    - uses: Swatinem/rust-cache@v2
+      with:
+          workspaces: '3rdparty/mumble-dfn -> ../../build/mumble-dfn'
+
     - name: Build
       run: ./.github/workflows/build.sh "${{ matrix.os }}" "${{ matrix.type }}" "${{ matrix.arch }}"
       shell: bash

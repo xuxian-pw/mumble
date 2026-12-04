@@ -26,7 +26,8 @@ MUMBLE_ENVIRONMENT_SOURCE="https://github.com/mumble-voip/vcpkg/releases/downloa
 MUMBLE_ENVIRONMENT_COMMIT="9578b83ca8"
 MUMBLE_ENVIRONMENT_VERSION=""
 MUMBLE_DATE=""
-ADDITIONAL_CMAKE_OPTIONS=""
+# DeepFilterNet noise suppression (fork); needs Rust, which the GitHub runners come with
+ADDITIONAL_CMAKE_OPTIONS="-Ddeepfilternet=ON"
 VCPKG_CMAKE_OPTIONS=""
 
 VCPKG_TARGET_TRIPLET=""
