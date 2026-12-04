@@ -10,6 +10,7 @@
 
 #include "ClientUser.h"
 #include "ServerHandler.h"
+#include "UserModel.h"
 #include "Global.h"
 
 #include <QtWidgets/QInputDialog>
@@ -148,6 +149,12 @@ void MainWindow::runAwayCommands(const AwayStatus::Commands &commands, MumblePro
 		Global::get().sh->sendMessage(mpus);
 		if (mpus.has_self_mute()) {
 			applySelfMuteDeafLocally();
+		}
+		// Like the mute/deaf state, don't wait for the server to echo the comment back.
+		// Otherwise going away briefly shows the deafened icon in place of the away icon.
+		ClientUser *self = ClientUser::get(Global::get().uiSession);
+		if (self && mpus.has_comment()) {
+			pmModel->setComment(self, QString::fromStdString(mpus.comment()));
 		}
 	}
 
