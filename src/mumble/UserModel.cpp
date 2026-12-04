@@ -270,7 +270,7 @@ UserModel::UserModel(QObject *p) : QAbstractItemModel(p) {
 	qiFriend          = QIcon(QLatin1String("skin:emblems/emblem-favorite.svg"));
 	qiComment         = QIcon(QLatin1String("skin:comment.svg"));
 	qiCommentSeen     = QIcon(QLatin1String("skin:comment_seen.svg"));
-	qiAway            = QIcon(QLatin1String("skin:away.svg"));
+	qiAway            = QIcon(QLatin1String("skin:away.png"));
 	qiFilter          = QIcon(QLatin1String("skin:filter.svg"));
 	qiPin             = QIcon(QLatin1String("skin:pin.svg"));
 	qiLock_locked     = QIcon(QLatin1String("skin:lock_locked.svg"));

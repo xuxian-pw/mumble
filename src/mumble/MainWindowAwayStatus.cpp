@@ -35,7 +35,7 @@ void MainWindow::updateAwayAction() {
 		qaSelfComment->setChecked(m_awayStatus.away());
 		qaSelfComment->setText(tr("&Away"));
 		qaSelfComment->setToolTip(tr("Set yourself away, or come back"));
-		qaSelfComment->setIcon(QIcon(QLatin1String("skin:away.svg")));
+		qaSelfComment->setIcon(QIcon(QLatin1String("skin:away.png")));
 	} else {
 		qaSelfComment->setChecked(false);
 		qaSelfComment->setCheckable(false);
