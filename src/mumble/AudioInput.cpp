@@ -968,6 +968,12 @@ void AudioInput::encodeAudioFrame(AudioChunk chunk) {
 	spx_int32_t prob = 0;
 	speex_preprocess_ctl(sppPreprocess, SPEEX_PREPROCESS_GET_PROB, &prob);
 	fSpeechProb = static_cast< float >(prob) / 100.0f;
+#ifdef USE_DEEPFILTERNET
+	// DeepFilterNet's own estimate separates speech from residual noise (e.g. typing) much better
+	if (noiseCancel == Settings::NoiseCancelDeepFilter && deepFilter) {
+		fSpeechProb = deepFilter->speechProbability();
+	}
+#endif
 
 	// clean microphone level: peak of filtered signal attenuated by AGC gain
 	dPeakCleanMic = qMax(dPeakSignal - gainValue, -96.0f);

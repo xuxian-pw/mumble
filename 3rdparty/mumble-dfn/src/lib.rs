@@ -54,12 +54,13 @@ pub extern "C" fn mumble_dfn_frame_length() -> usize {
 
 /// # Safety
 /// `st` must come from `mumble_dfn_create()`; `input` and `output` must point to
-/// `FRAME_LENGTH` floats each and may not overlap.
+/// `FRAME_LENGTH` floats each and may not overlap; `lsnr` must be NULL or point to one float.
 #[no_mangle]
 pub unsafe extern "C" fn mumble_dfn_process(
     st: *mut MumbleDfnState,
     input: *const c_float,
     output: *mut c_float,
+    lsnr: *mut c_float,
 ) -> c_int {
     if st.is_null() || input.is_null() || output.is_null() {
         return 0;
@@ -68,9 +69,17 @@ pub unsafe extern "C" fn mumble_dfn_process(
         let st = &mut *st;
         let noisy = ArrayView2::from_shape_ptr((1, FRAME_LENGTH), input);
         let enh = ArrayViewMut2::from_shape_ptr((1, FRAME_LENGTH), output);
-        st.model.process(noisy, enh).is_ok()
+        st.model.process(noisy, enh).ok()
     }));
-    matches!(result, Ok(true)) as c_int
+    match result {
+        Ok(Some(snr)) => {
+            if !lsnr.is_null() {
+                *lsnr = snr;
+            }
+            1
+        }
+        _ => 0,
+    }
 }
 
 /// # Safety

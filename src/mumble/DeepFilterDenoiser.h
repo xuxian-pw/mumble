@@ -35,6 +35,17 @@ public:
 	/// @returns false if processing failed. The frame is then left unchanged.
 	bool process(short *frame);
 
+	/// @returns How likely the last frame passed to process() contains speech, in [0, 1].
+	///          Derived from the model's local SNR estimate; 0 before the first frame and after a failure.
+	float speechProbability() const;
+
+	/// Maps a local SNR estimate in dB linearly from [MIN_LSNR, MAX_LSNR] to [0, 1], clamping values outside.
+	static float speechProbability(float lsnr);
+
+	/// Range of the local SNR estimate that DeepFilterNet reports (in dB).
+	static constexpr float MIN_LSNR = -15.0f;
+	static constexpr float MAX_LSNR = 35.0f;
+
 	/// The attenuation limits offered in the settings (light, medium, strong, unlimited).
 	static const std::array< int, 4 > LEVELS;
 
@@ -50,6 +61,7 @@ private:
 	MumbleDfnState *m_state;
 	std::array< float, FRAME_LENGTH > m_in;
 	std::array< float, FRAME_LENGTH > m_out;
+	float m_lsnr;
 };
 
 #endif // MUMBLE_MUMBLE_DEEPFILTERDENOISER_H_

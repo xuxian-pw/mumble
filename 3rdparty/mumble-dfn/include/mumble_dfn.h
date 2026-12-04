@@ -27,8 +27,10 @@ size_t mumble_dfn_frame_length(void);
 /// Processes one frame of mumble_dfn_frame_length() samples in the range [-1, 1].
 /// in and out may not overlap.
 ///
+/// @param lsnr If not NULL, receives the model's estimate of the local signal-to-noise ratio in dB
+///        (roughly -15 for noise only up to 35 for clean speech). Only written on success.
 /// @returns 1 on success, 0 on failure (out is then left unspecified).
-int mumble_dfn_process(MumbleDfnState *st, const float *in, float *out);
+int mumble_dfn_process(MumbleDfnState *st, const float *in, float *out, float *lsnr);
 
 /// Destroys a state created by mumble_dfn_create(). NULL is ignored.
 void mumble_dfn_destroy(MumbleDfnState *st);

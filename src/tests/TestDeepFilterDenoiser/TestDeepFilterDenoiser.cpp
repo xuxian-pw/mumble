@@ -72,6 +72,9 @@ private slots:
 	void toShort();
 	void nearestLevel_data();
 	void nearestLevel();
+	void speechProbability_data();
+	void speechProbability();
+	void noiseHasLowSpeechProbability();
 };
 
 void TestDeepFilterDenoiser::create() {
@@ -186,6 +189,39 @@ void TestDeepFilterDenoiser::nearestLevel() {
 	QFETCH(int, expected);
 
 	QCOMPARE(DeepFilterDenoiser::nearestLevel(stored), expected);
+}
+
+void TestDeepFilterDenoiser::speechProbability_data() {
+	QTest::addColumn< float >("lsnr");
+	QTest::addColumn< float >("expected");
+
+	QTest::newRow("noise only") << -15.0f << 0.0f;
+	QTest::newRow("below range") << -40.0f << 0.0f;
+	QTest::newRow("middle") << 10.0f << 0.5f;
+	QTest::newRow("clean speech") << 35.0f << 1.0f;
+	QTest::newRow("above range") << 60.0f << 1.0f;
+}
+
+void TestDeepFilterDenoiser::speechProbability() {
+	QFETCH(float, lsnr);
+	QFETCH(float, expected);
+
+	QCOMPARE(DeepFilterDenoiser::speechProbability(lsnr), expected);
+}
+
+void TestDeepFilterDenoiser::noiseHasLowSpeechProbability() {
+	std::unique_ptr< DeepFilterDenoiser > denoiser = DeepFilterDenoiser::create(18);
+	QVERIFY(denoiser);
+	QCOMPARE(denoiser->speechProbability(), 0.0f);
+
+	std::vector< short > samples = whiteNoise(200);
+	for (int i = 0; i < 200; ++i) {
+		QVERIFY(denoiser->process(samples.data() + i * FRAME));
+	}
+
+	// Stationary noise is recognized as such once the model has settled.
+	qInfo("Speech probability of white noise: %.2f", static_cast< double >(denoiser->speechProbability()));
+	QVERIFY(denoiser->speechProbability() < 0.3f);
 }
 
 QTEST_APPLESS_MAIN(TestDeepFilterDenoiser)
