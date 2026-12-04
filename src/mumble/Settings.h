@@ -424,6 +424,7 @@ struct Settings {
 	bool bAwayHasSavedState              = false;
 	bool bAwaySavedSelfMute              = false;
 	bool bAwaySavedSelfDeaf              = false;
+	bool bExpandOnDoubleClick            = false;
 	bool bChatBarUseSelection            = false;
 	bool bFilterHidesEmptyChannels       = true;
 	bool bFilterActive                   = false;

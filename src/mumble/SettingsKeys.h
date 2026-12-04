@@ -198,6 +198,7 @@ const SettingsKey AWAY_STATUS_KEY                      = { "away_status" };
 const SettingsKey AWAY_HAS_SAVED_STATE_KEY             = { "away_has_saved_state" };
 const SettingsKey AWAY_SAVED_SELF_MUTE_KEY             = { "away_saved_self_mute" };
 const SettingsKey AWAY_SAVED_SELF_DEAF_KEY             = { "away_saved_self_deaf" };
+const SettingsKey CHANNEL_EXPAND_ON_DOUBLE_CLICK_KEY   = { "channel_expand_on_double_click" };
 const SettingsKey SELECTED_ITEM_AS_CHATBAR_TARGET_KEY  = { "use_selected_item_as_chatbar_target" };
 const SettingsKey FILTER_HIDES_EMPTY_CHANNEL_KEY       = { "filter_hides_empty_channel" };
 const SettingsKey FILTER_ACTIVE_KEY                    = { "filter_active" };

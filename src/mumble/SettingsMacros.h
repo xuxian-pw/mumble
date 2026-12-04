@@ -170,6 +170,7 @@
 	PROCESS(ui, AWAY_HAS_SAVED_STATE_KEY, bAwayHasSavedState)                    \
 	PROCESS(ui, AWAY_SAVED_SELF_MUTE_KEY, bAwaySavedSelfMute)                    \
 	PROCESS(ui, AWAY_SAVED_SELF_DEAF_KEY, bAwaySavedSelfDeaf)                    \
+	PROCESS(ui, CHANNEL_EXPAND_ON_DOUBLE_CLICK_KEY, bExpandOnDoubleClick)        \
 	PROCESS(ui, SELECTED_ITEM_AS_CHATBAR_TARGET_KEY, bChatBarUseSelection)       \
 	PROCESS(ui, FILTER_HIDES_EMPTY_CHANNEL_KEY, bFilterHidesEmptyChannels)       \
 	PROCESS(ui, FILTER_ACTIVE_KEY, bFilterActive)                                \
