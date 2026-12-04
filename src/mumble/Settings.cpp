@@ -597,6 +597,8 @@ Settings::Settings() {
 	qmMessages[Log::OtherMutedOther] = Settings::LogConsole;
 	qmMessages[Log::UserRenamed]     = Settings::LogConsole;
 	qmMessages[Log::PluginMessage]   = Settings::LogConsole;
+
+	applySoundPackDefaults();
 }
 
 bool Settings::doEcho() const {

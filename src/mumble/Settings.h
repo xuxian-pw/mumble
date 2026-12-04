@@ -583,6 +583,8 @@ struct Settings {
 private:
 	void verifySettingsKeys() const;
 	QString findSettingsLocation(bool legacy = false, bool *foundExistingFile = nullptr) const;
+	/// Defined in SettingsSoundPack.cpp.
+	void applySoundPackDefaults();
 };
 
 QDataStream &operator<<(QDataStream &qds, const ChannelTarget &target);
