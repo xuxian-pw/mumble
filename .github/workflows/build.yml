@@ -38,14 +38,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-            fetch-depth: 1
+            fetch-depth: 0
+            filter: blob:none
       - id: fetch
         shell: bash
         run: |
           build_version="$("${{ github.workspace }}/scripts/mumble-version.py")"
+          # Fork commits are unknown to mumble.info: fall back to the number of the upstream
+          # release this branch is based on, so the update check does not report it as outdated.
+          git fetch --no-tags --filter=blob:none https://github.com/mumble-voip/mumble.git \
+            "refs/tags/v${build_version}.*:refs/tags/v${build_version}.*"
+          base_tag="$(git describe --tags --abbrev=0 --match "v${build_version}.[0-9]*")"
           build_number="$("${{ github.workspace }}/scripts/mumble-build-number.py" \
             --commit "${{ github.sha }}" --version "${build_version}" \
-            --password "${{ secrets.BUILD_NUMBER_TOKEN }}" --default 0)"
+            --password "${{ secrets.BUILD_NUMBER_TOKEN }}" --default "${base_tag##*.}")"
           echo "build_number=${build_number}" >> "$GITHUB_OUTPUT"
 
 
