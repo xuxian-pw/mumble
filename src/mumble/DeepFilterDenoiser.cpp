@@ -1,0 +1,59 @@
+// Copyright The Mumble Developers. All rights reserved.
+// Use of this source code is governed by a BSD-style license
+// that can be found in the LICENSE file at the root of the
+// Mumble source tree or at <https://www.mumble.info/LICENSE>.
+
+#include "DeepFilterDenoiser.h"
+
+#include <mumble_dfn.h>
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+std::unique_ptr< DeepFilterDenoiser > DeepFilterDenoiser::create(int attenLimitDb) {
+	if (mumble_dfn_frame_length() != static_cast< std::size_t >(FRAME_LENGTH)) {
+		return nullptr;
+	}
+
+	MumbleDfnState *state = mumble_dfn_create(static_cast< float >(attenLimitDb));
+	if (!state) {
+		return nullptr;
+	}
+
+	return std::unique_ptr< DeepFilterDenoiser >(new DeepFilterDenoiser(state));
+}
+
+DeepFilterDenoiser::DeepFilterDenoiser(MumbleDfnState *state) : m_state(state), m_in(), m_out() {
+}
+
+DeepFilterDenoiser::~DeepFilterDenoiser() {
+	mumble_dfn_destroy(m_state);
+}
+
+bool DeepFilterDenoiser::process(short *frame) {
+	for (std::size_t i = 0; i < m_in.size(); ++i) {
+		m_in[i] = static_cast< float >(frame[i]) / 32768.0f;
+	}
+
+	if (!mumble_dfn_process(m_state, m_in.data(), m_out.data())) {
+		return false;
+	}
+
+	if (!std::all_of(m_out.begin(), m_out.end(), [](float sample) { return std::isfinite(sample); })) {
+		return false;
+	}
+
+	for (std::size_t i = 0; i < m_out.size(); ++i) {
+		frame[i] = toShort(m_out[i]);
+	}
+
+	return true;
+}
+
+short DeepFilterDenoiser::toShort(float sample) {
+	const float scaled  = std::round(sample * 32768.0f);
+	const float lowest  = static_cast< float >(std::numeric_limits< short >::min());
+	const float highest = static_cast< float >(std::numeric_limits< short >::max());
+	return static_cast< short >(std::min(std::max(scaled, lowest), highest));
+}

@@ -1,0 +1,49 @@
+// Copyright The Mumble Developers. All rights reserved.
+// Use of this source code is governed by a BSD-style license
+// that can be found in the LICENSE file at the root of the
+// Mumble source tree or at <https://www.mumble.info/LICENSE>.
+
+#ifndef MUMBLE_MUMBLE_DEEPFILTERDENOISER_H_
+#define MUMBLE_MUMBLE_DEEPFILTERDENOISER_H_
+
+#include <array>
+#include <memory>
+
+struct MumbleDfnState;
+
+/// Noise suppression with DeepFilterNet3 (48 kHz, mono, frames of 10 ms).
+class DeepFilterDenoiser {
+public:
+	/// Number of samples process() works on.
+	static constexpr int FRAME_LENGTH = 480;
+
+	/// Attenuation limit (in dB) at and above which the noise is removed completely.
+	static constexpr int UNLIMITED_ATTENUATION = 100;
+
+	/// Loads the embedded model. This takes a moment, so avoid calling it more often than needed.
+	///
+	/// @param attenLimitDb Maximum attenuation of the noise in dB, or UNLIMITED_ATTENUATION.
+	/// @returns The denoiser, or nullptr if the model could not be loaded.
+	static std::unique_ptr< DeepFilterDenoiser > create(int attenLimitDb);
+
+	~DeepFilterDenoiser();
+	DeepFilterDenoiser(const DeepFilterDenoiser &) = delete;
+	DeepFilterDenoiser &operator=(const DeepFilterDenoiser &) = delete;
+
+	/// Denoises FRAME_LENGTH samples in place.
+	///
+	/// @returns false if processing failed. The frame is then left unchanged.
+	bool process(short *frame);
+
+	/// Converts a sample in [-1, 1] to a short, clamping values outside of that range.
+	static short toShort(float sample);
+
+private:
+	explicit DeepFilterDenoiser(MumbleDfnState *state);
+
+	MumbleDfnState *m_state;
+	std::array< float, FRAME_LENGTH > m_in;
+	std::array< float, FRAME_LENGTH > m_out;
+};
+
+#endif // MUMBLE_MUMBLE_DEEPFILTERDENOISER_H_
