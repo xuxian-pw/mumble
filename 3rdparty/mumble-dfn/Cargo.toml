@@ -1,0 +1,28 @@
+# Copyright The Mumble Developers. All rights reserved.
+# Use of this source code is governed by a BSD-style license
+# that can be found in the LICENSE file at the root of the
+# Mumble source tree or at <https://www.mumble.info/LICENSE>.
+
+# Small C wrapper around libDF (DeepFilterNet), linked statically into the Mumble client.
+# Built by cmake/DeepFilterNet.cmake with `cargo build --release --locked`.
+
+[package]
+name = "mumble_dfn"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+deep_filter = { path = "../DeepFilterNet/libDF", default-features = false, features = ["tract"] }
+ndarray = "^0.15"
+
+# Not part of the DeepFilterNet workspace.
+[workspace]
+
+# Note: panic must stay "unwind" (the default), every exported function relies on catch_unwind.
+[profile.release]
+opt-level = 3

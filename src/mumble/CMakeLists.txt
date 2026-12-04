@@ -23,6 +23,7 @@ option(bundle-qt-translations "Bundle Qt's translations as well" ${static})
 option(bundled-speex "Build the included version of Speex instead of looking for one on the system." ON)
 option(renamenoise "Use ReNameNoise for machine learning noise reduction." ON)
 option(bundled-renamenoise "Build the included version of ReNameNoise instead of looking for one on the system." ${renamenoise})
+option(deepfilternet "Use DeepFilterNet for machine learning noise reduction (needs Rust and network access to crates.io while building)." OFF)
 option(bundled-json "Build the included version of nlohmann_json instead of looking for one on the system" ON)
 
 option(manual-plugin "Include the built-in \"manual\" positional audio plugin." ON)
@@ -776,6 +777,12 @@ if(renamenoise)
 
 		target_link_libraries(mumble_client_object_lib PRIVATE ${renamenoise_LIBRARIES})
 	endif()
+endif()
+
+if(deepfilternet)
+	include(DeepFilterNet)
+	target_compile_definitions(mumble_client_object_lib PRIVATE "USE_DEEPFILTERNET")
+	target_link_libraries(mumble_client_object_lib PRIVATE mumble_dfn)
 endif()
 
 if(qtspeech)

@@ -31,3 +31,7 @@
 [submodule "3rdparty/flag-icons"]
 	path = 3rdparty/flag-icons
 	url = https://github.com/lipis/flag-icons.git
+[submodule "3rdparty/DeepFilterNet"]
+	path = 3rdparty/DeepFilterNet
+	url = https://github.com/Rikorose/DeepFilterNet.git
+	shallow = true
