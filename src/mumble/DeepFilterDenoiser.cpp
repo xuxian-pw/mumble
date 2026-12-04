@@ -9,7 +9,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <limits>
+
+const std::array< int, 4 > DeepFilterDenoiser::LEVELS = { 12, 18, 24, UNLIMITED_ATTENUATION };
 
 std::unique_ptr< DeepFilterDenoiser > DeepFilterDenoiser::create(int attenLimitDb) {
 	if (mumble_dfn_frame_length() != static_cast< std::size_t >(FRAME_LENGTH)) {
@@ -49,6 +52,18 @@ bool DeepFilterDenoiser::process(short *frame) {
 	}
 
 	return true;
+}
+
+int DeepFilterDenoiser::nearestLevel(int attenLimitDb) {
+	attenLimitDb = std::min(attenLimitDb, static_cast< int >(UNLIMITED_ATTENUATION));
+
+	int nearest = LEVELS.front();
+	for (int level : LEVELS) {
+		if (std::abs(level - attenLimitDb) < std::abs(nearest - attenLimitDb)) {
+			nearest = level;
+		}
+	}
+	return nearest;
 }
 
 short DeepFilterDenoiser::toShort(float sample) {

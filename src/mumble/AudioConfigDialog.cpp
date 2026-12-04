@@ -81,9 +81,16 @@ AudioInputDialog::AudioInputDialog(Settings &st) : ConfigWidget(st) {
 	qrbNoiseSupReNameNoise->setVisible(false);
 	qrbNoiseSupBoth->setVisible(false);
 #endif
-#ifndef USE_DEEPFILTERNET
+#ifdef USE_DEEPFILTERNET
+	qcbDeepFilterLevel->addItem(tr("Light (12 dB)"), 12);
+	qcbDeepFilterLevel->addItem(tr("Medium (18 dB)"), 18);
+	qcbDeepFilterLevel->addItem(tr("Strong (24 dB)"), 24);
+	qcbDeepFilterLevel->addItem(tr("Unlimited"), DeepFilterDenoiser::UNLIMITED_ATTENUATION);
+#else
 	qrbNoiseSupDeepFilter->setVisible(false);
 #endif
+	// Only shown while DeepFilterNet is selected
+	on_qrbNoiseSupDeepFilter_toggled(false);
 }
 
 QString AudioInputDialog::title() const {
@@ -155,6 +162,11 @@ void AudioInputDialog::load(const Settings &r) {
 		qrbNoiseSupBoth->setEnabled(false);
 		qrbNoiseSupBoth->setToolTip(tooltip);
 	}
+
+#ifdef USE_DEEPFILTERNET
+	loadComboBox(qcbDeepFilterLevel,
+				 qcbDeepFilterLevel->findData(DeepFilterDenoiser::nearestLevel(r.iDeepFilterAttenLimit)));
+#endif
 
 	switch (r.noiseCancelMode) {
 		case Settings::NoiseCancelOff:
@@ -239,6 +251,9 @@ void AudioInputDialog::save() const {
 	s.iQuality                  = qsQuality->value();
 	s.bAllowLowDelay            = qcbAllowLowDelay->isChecked();
 	s.iSpeexNoiseCancelStrength = (qsSpeexNoiseSupStrength->value() == 14) ? 0 : -qsSpeexNoiseSupStrength->value();
+#ifdef USE_DEEPFILTERNET
+	s.iDeepFilterAttenLimit = qcbDeepFilterLevel->currentData().toInt();
+#endif
 
 	if (qrbNoiseSupDeactivated->isChecked()) {
 		s.noiseCancelMode = Settings::NoiseCancelOff;
@@ -631,6 +646,11 @@ void AudioInputDialog::on_qrbNoiseSupSpeex_toggled(bool checked) {
 
 void AudioInputDialog::on_qrbNoiseSupBoth_toggled(bool checked) {
 	showSpeexNoiseSuppressionSlider(checked);
+}
+
+void AudioInputDialog::on_qrbNoiseSupDeepFilter_toggled(bool checked) {
+	qlDeepFilterLevel->setVisible(checked);
+	qcbDeepFilterLevel->setVisible(checked);
 }
 
 void AudioOutputDialog::enablePulseAudioAttenuationOptionsFor(const QString &outputName) {

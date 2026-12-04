@@ -67,6 +67,7 @@ public slots:
 	void on_qcbIdleAction_currentIndexChanged(int v);
 	void on_qrbNoiseSupSpeex_toggled(bool checked);
 	void on_qrbNoiseSupBoth_toggled(bool checked);
+	void on_qrbNoiseSupDeepFilter_toggled(bool checked);
 };
 
 class AudioOutputDialog : public ConfigWidget, public Ui::AudioOutput {

@@ -70,6 +70,8 @@ private slots:
 	void fullScaleInput();
 	void toShort_data();
 	void toShort();
+	void nearestLevel_data();
+	void nearestLevel();
 };
 
 void TestDeepFilterDenoiser::create() {
@@ -160,6 +162,30 @@ void TestDeepFilterDenoiser::toShort() {
 	QFETCH(short, expected);
 
 	QCOMPARE(DeepFilterDenoiser::toShort(sample), expected);
+}
+
+void TestDeepFilterDenoiser::nearestLevel_data() {
+	QTest::addColumn< int >("stored");
+	QTest::addColumn< int >("expected");
+
+	QTest::newRow("light") << 12 << 12;
+	QTest::newRow("medium") << 18 << 18;
+	QTest::newRow("strong") << 24 << 24;
+	QTest::newRow("unlimited") << 100 << 100;
+	QTest::newRow("above unlimited") << 1000 << 100;
+	QTest::newRow("below light") << 0 << 12;
+	QTest::newRow("negative") << -30 << 12;
+	QTest::newRow("tie picks milder") << 15 << 12;
+	QTest::newRow("closer to medium") << 16 << 18;
+	QTest::newRow("closer to strong") << 50 << 24;
+	QTest::newRow("closer to unlimited") << 70 << 100;
+}
+
+void TestDeepFilterDenoiser::nearestLevel() {
+	QFETCH(int, stored);
+	QFETCH(int, expected);
+
+	QCOMPARE(DeepFilterDenoiser::nearestLevel(stored), expected);
 }
 
 QTEST_APPLESS_MAIN(TestDeepFilterDenoiser)

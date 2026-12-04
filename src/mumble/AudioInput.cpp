@@ -822,7 +822,7 @@ void AudioInput::selectNoiseCancel() {
 	if (noiseCancel == Settings::NoiseCancelDeepFilter) {
 #ifdef USE_DEEPFILTERNET
 		if (!deepFilter && iFrameSize == DeepFilterDenoiser::FRAME_LENGTH) {
-			deepFilter = DeepFilterDenoiser::create(18);
+			deepFilter = DeepFilterDenoiser::create(Global::get().s.iDeepFilterAttenLimit);
 		}
 		if (!deepFilter) {
 			qWarning("AudioInput: Ignoring request to enable DeepFilterNet: internal error");

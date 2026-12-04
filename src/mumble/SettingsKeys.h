@@ -62,6 +62,7 @@ const SettingsKey VAD_MIN_KEY                                 = { "vad_min" };
 const SettingsKey VAD_MAX_KEY                                 = { "vad_max" };
 const SettingsKey NOISE_CANCEL_MODE_KEY                       = { "noise_cancel_mode" };
 const SettingsKey SPEEX_NOISE_CANCEL_STRENGTH_KEY             = { "speex_noise_cancel_strength" };
+const SettingsKey DEEPFILTER_ATTEN_LIMIT_KEY                  = { "deepfilter_atten_limit" };
 const SettingsKey INPUT_CHANNEL_MASK_KEY                      = { "input_channel_mask" };
 const SettingsKey ALLOW_LOW_DELAY_MODE_KEY                    = { "allow_low_delay_mode" };
 const SettingsKey VOICE_HOLD_KEY                              = { "voice_hold" };

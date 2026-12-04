@@ -262,6 +262,7 @@ struct Settings {
 	bool bAllowLowDelay             = true;
 	NoiseCancel noiseCancelMode     = NoiseCancelSpeex;
 	int iSpeexNoiseCancelStrength   = -30;
+	int iDeepFilterAttenLimit       = 18; // dB, 100 or more: unlimited
 	quint64 uiAudioInputChannelMask = 0xffffffffffffffffULL;
 
 	// Idle auto actions

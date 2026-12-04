@@ -35,6 +35,12 @@ public:
 	/// @returns false if processing failed. The frame is then left unchanged.
 	bool process(short *frame);
 
+	/// The attenuation limits offered in the settings (light, medium, strong, unlimited).
+	static const std::array< int, 4 > LEVELS;
+
+	/// @returns The entry of LEVELS closest to attenLimitDb (the milder one on a tie).
+	static int nearestLevel(int attenLimitDb);
+
 	/// Converts a sample in [-1, 1] to a short, clamping values outside of that range.
 	static short toShort(float sample);
 
