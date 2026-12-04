@@ -824,6 +824,12 @@ void Settings::legacyLoad(const QString &path) {
 		noiseCancelMode = NoiseCancelSpeex;
 	}
 #endif
+#ifndef USE_DEEPFILTERNET
+	if (noiseCancelMode == NoiseCancelDeepFilter) {
+		// Use Speex instead as this Mumble build was built without support for DeepFilterNet
+		noiseCancelMode = NoiseCancelSpeex;
+	}
+#endif
 
 	LOAD(bAllowLowDelay, "audio/allowlowdelay");
 	LOAD(uiAudioInputChannelMask, "audio/inputchannelmask");

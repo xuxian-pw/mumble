@@ -81,6 +81,9 @@ AudioInputDialog::AudioInputDialog(Settings &st) : ConfigWidget(st) {
 	qrbNoiseSupReNameNoise->setVisible(false);
 	qrbNoiseSupBoth->setVisible(false);
 #endif
+#ifndef USE_DEEPFILTERNET
+	qrbNoiseSupDeepFilter->setVisible(false);
+#endif
 }
 
 QString AudioInputDialog::title() const {
@@ -186,6 +189,14 @@ void AudioInputDialog::load(const Settings &r) {
 			loadCheckBox(qrbNoiseSupSpeex, true);
 #endif
 			break;
+		case Settings::NoiseCancelDeepFilter:
+#ifdef USE_DEEPFILTERNET
+			loadCheckBox(qrbNoiseSupDeepFilter, true);
+#else
+			// We have to switch to speex as a fallback
+			loadCheckBox(qrbNoiseSupSpeex, true);
+#endif
+			break;
 	}
 
 	loadSlider(qsAmp, 20000 - r.iMinLoudness);
@@ -235,6 +246,8 @@ void AudioInputDialog::save() const {
 		s.noiseCancelMode = Settings::NoiseCancelBoth;
 	} else if (qrbNoiseSupReNameNoise->isChecked()) {
 		s.noiseCancelMode = Settings::NoiseCancelRNN;
+	} else if (qrbNoiseSupDeepFilter->isChecked()) {
+		s.noiseCancelMode = Settings::NoiseCancelDeepFilter;
 	} else {
 		s.noiseCancelMode = Settings::NoiseCancelSpeex;
 	}

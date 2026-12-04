@@ -31,6 +31,10 @@
 #include "Settings.h"
 #include "Timer.h"
 
+#ifdef USE_DEEPFILTERNET
+#	include "DeepFilterDenoiser.h"
+#endif
+
 class AudioInput;
 struct OpusEncoder;
 struct ReNameNoiseDenoiseState;
@@ -191,6 +195,9 @@ private:
 	OpusEncoder *opusState;
 #ifdef USE_RENAMENOISE
 	ReNameNoiseDenoiseState *denoiseState;
+#endif
+#ifdef USE_DEEPFILTERNET
+	std::unique_ptr< DeepFilterDenoiser > deepFilter;
 #endif
 	bool selectCodec();
 	void selectNoiseCancel();

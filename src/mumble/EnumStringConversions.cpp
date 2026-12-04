@@ -46,11 +46,12 @@
 	PROCESS(Settings::IdleAction, Deafen, "Deafen")   \
 	PROCESS(Settings::IdleAction, Mute, "Mute")
 
-#define NOISE_CANCEL_VALUES                                   \
-	PROCESS(Settings::NoiseCancel, NoiseCancelOff, "Off")     \
-	PROCESS(Settings::NoiseCancel, NoiseCancelSpeex, "Speex") \
-	PROCESS(Settings::NoiseCancel, NoiseCancelRNN, "RNN")     \
-	PROCESS(Settings::NoiseCancel, NoiseCancelBoth, "Speex&RNN")
+#define NOISE_CANCEL_VALUES                                      \
+	PROCESS(Settings::NoiseCancel, NoiseCancelOff, "Off")        \
+	PROCESS(Settings::NoiseCancel, NoiseCancelSpeex, "Speex")    \
+	PROCESS(Settings::NoiseCancel, NoiseCancelRNN, "RNN")        \
+	PROCESS(Settings::NoiseCancel, NoiseCancelBoth, "Speex&RNN") \
+	PROCESS(Settings::NoiseCancel, NoiseCancelDeepFilter, "DeepFilterNet")
 
 #define ECHO_CANCEL_VALUES                                                \
 	PROCESS(EchoCancelOptionID, DISABLED, "Disabled")                     \

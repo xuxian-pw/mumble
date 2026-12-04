@@ -223,6 +223,12 @@ void from_json(const nlohmann::json &j, Settings &settings) {
 		settings.noiseCancelMode = Settings::NoiseCancelSpeex;
 	}
 #endif
+#ifndef USE_DEEPFILTERNET
+	if (settings.noiseCancelMode == Settings::NoiseCancelDeepFilter) {
+		// Use Speex instead as this Mumble build was built without support for DeepFilterNet
+		settings.noiseCancelMode = Settings::NoiseCancelSpeex;
+	}
+#endif
 }
 
 void to_json(nlohmann::json &j, const OverlaySettings &settings) {

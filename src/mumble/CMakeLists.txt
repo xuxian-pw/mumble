@@ -781,7 +781,9 @@ endif()
 
 if(deepfilternet)
 	include(DeepFilterNet)
-	target_compile_definitions(mumble_client_object_lib PRIVATE "USE_DEEPFILTERNET")
+	# Public: AudioInput.h has a member that depends on it, and main.cpp includes that header.
+	target_compile_definitions(mumble_client_object_lib PUBLIC "USE_DEEPFILTERNET")
+	target_sources(mumble_client_object_lib PRIVATE "DeepFilterDenoiser.cpp" "DeepFilterDenoiser.h")
 	target_link_libraries(mumble_client_object_lib PRIVATE mumble_dfn)
 endif()
 

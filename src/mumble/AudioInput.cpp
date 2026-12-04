@@ -819,6 +819,21 @@ void AudioInput::selectNoiseCancel() {
 #endif
 	}
 
+	if (noiseCancel == Settings::NoiseCancelDeepFilter) {
+#ifdef USE_DEEPFILTERNET
+		if (!deepFilter && iFrameSize == DeepFilterDenoiser::FRAME_LENGTH) {
+			deepFilter = DeepFilterDenoiser::create(18);
+		}
+		if (!deepFilter) {
+			qWarning("AudioInput: Ignoring request to enable DeepFilterNet: internal error");
+			noiseCancel = Settings::NoiseCancelSpeex;
+		}
+#else
+		qWarning("AudioInput: Ignoring request to enable DeepFilterNet: Mumble was built without support for it");
+		noiseCancel = Settings::NoiseCancelSpeex;
+#endif
+	}
+
 	int iArg = 0;
 	switch (noiseCancel) {
 		case Settings::NoiseCancelOff:
@@ -834,6 +849,9 @@ void AudioInput::selectNoiseCancel() {
 		case Settings::NoiseCancelBoth:
 			iArg = 1;
 			qWarning("AudioInput: Using ReNameNoise and Speex as noise canceller");
+			break;
+		case Settings::NoiseCancelDeepFilter:
+			qWarning("AudioInput: Using DeepFilterNet as noise canceller");
 			break;
 	}
 	speex_preprocess_ctl(sppPreprocess, SPEEX_PREPROCESS_SET_DENOISE, &iArg);
@@ -919,6 +937,13 @@ void AudioInput::encodeAudioFrame(AudioChunk chunk) {
 		}
 
 		renamenoise_process_frame_clamped(denoiseState, psSource, denoiseFrames);
+	}
+#endif
+
+#ifdef USE_DEEPFILTERNET
+	// If processing fails, the frame is sent without noise suppression.
+	if (noiseCancel == Settings::NoiseCancelDeepFilter && deepFilter) {
+		deepFilter->process(psSource);
 	}
 #endif
 
