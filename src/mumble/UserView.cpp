@@ -237,6 +237,12 @@ void UserView::mouseReleaseEvent(QMouseEvent *evt) {
 	QTreeView::mouseReleaseEvent(evt);
 }
 
+void UserView::mouseDoubleClickEvent(QMouseEvent *evt) {
+	// Double-clicking a channel joins it, so only toggle its expansion if the user asked for that.
+	setExpandsOnDoubleClick(Global::get().s.bExpandOnDoubleClick);
+	QTreeView::mouseDoubleClickEvent(evt);
+}
+
 void UserView::keyPressEvent(QKeyEvent *ev) {
 	if (ev->key() == Qt::Key_Return || ev->key() == Qt::Key_Enter)
 		UserView::nodeActivated(currentIndex());
